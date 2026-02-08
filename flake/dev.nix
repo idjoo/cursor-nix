@@ -3,12 +3,12 @@
   perSystem =
     { pkgs, ... }:
     {
-      formatter = pkgs.nixfmt-rfc-style;
+      formatter = pkgs.nixfmt;
 
       devShells.default = pkgs.mkShellNoCC {
         packages = with pkgs; [
           nil
-          nixfmt-rfc-style
+          nixfmt
         ];
       };
     };
