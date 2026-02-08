@@ -1,46 +1,62 @@
-# cursor-nix
+# cursor.nix
 
-Nix modules for configuring [Cursor](https://cursor.com) and [Cursor Agent](https://cursor.com/docs/cli).
+[![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Provides **NixOS**, **Home Manager**, and **nix-darwin** modules.
+Nix modules for configuring [Cursor](https://cursor.com) and [Cursor Agent CLI](https://cursor.com/docs/cli).
 
-## Installation
+Provides a **Home Manager** module under `programs.cursor` for declarative configuration of:
+- MCP (Model Context Protocol) servers
+- Custom rules, agents, commands, and skills
+- Cursor Agent CLI settings and permissions
 
-### Flakes
+## Documentation
 
-Add `cursor-nix` to your flake inputs:
+| Document | Description |
+|----------|-------------|
+| [API Reference](docs/API.md) | Complete options reference |
+| [Architecture](docs/ARCHITECTURE.md) | Module internals and design |
+| [Examples](docs/EXAMPLES.md) | Configuration patterns and recipes |
+
+## Quick Start
+
+### Installation
+
+Add `cursor.nix` to your flake inputs:
 
 ```nix
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     cursor-nix = {
-      url = "github:idjo/cursor-nix";
+      url = "github:idjoo/cursor.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 }
 ```
 
-Then import the appropriate module:
+Import the module in your Home Manager configuration:
 
-#### Home Manager
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.cursor-nix.homeModules.cursor ];
+
+  programs.cursor = {
+    enable = true;
+  };
+}
+```
+
+### Basic Configuration
 
 ```nix
 {
-  imports = [ cursor-nix.homeModules.cursor ];
-
-  programs.cursor-agent = {
+  programs.cursor = {
     enable = true;
 
-    settings = {
-      editor.vimMode = false;
-      permissions.allow = [
-        "Shell(git diff:*)"
-        "Shell(git log:*)"
-      ];
-    };
-
+    # MCP servers for extended capabilities
     mcpServers = {
       context7 = {
         type = "http";
@@ -48,6 +64,7 @@ Then import the appropriate module:
       };
     };
 
+    # Custom rules
     rules = {
       code-style = ''
         ---
@@ -58,61 +75,53 @@ Then import the appropriate module:
         - Follow language conventions
       '';
     };
+
+    # Cursor Agent CLI
+    cli = {
+      enable = true;
+      settings = {
+        editor.vimMode = false;
+        permissions.allow = [
+          "Shell(git:*)"
+          "Read(*)"
+        ];
+      };
+    };
   };
 }
 ```
 
-#### NixOS
+## Options Overview
 
-```nix
-{
-  imports = [ cursor-nix.nixosModules.cursor ];
+### `programs.cursor`
 
-  programs.cursor = {
-    enable = true;
-  };
-}
-```
+| Option | Type | Description |
+|--------|------|-------------|
+| `enable` | `bool` | Enable Cursor configuration |
+| `package` | `package \| null` | Cursor editor package (set `null` to skip installation) |
+| `mcpServers` | `attrsOf JSON` | MCP server definitions → `~/.cursor/mcp.json` |
+| `enableMcpIntegration` | `bool` | Merge servers from `programs.mcp.servers` |
+| `rules` / `rulesDir` | `attrsOf (str \| path)` / `path` | Cursor rules → `~/.cursor/rules/` |
+| `agents` / `agentsDir` | `attrsOf (str \| path)` / `path` | Custom agents → `~/.cursor/agents/` |
+| `commands` / `commandsDir` | `attrsOf (str \| path)` / `path` | Custom commands → `~/.cursor/commands/` |
+| `skills` / `skillsDir` | `attrsOf (str \| path)` / `path` | Custom skills → `~/.cursor/skills/` |
 
-#### nix-darwin
+### `programs.cursor.cli`
 
-```nix
-{
-  imports = [ cursor-nix.darwinModules.cursor ];
+| Option | Type | Description |
+|--------|------|-------------|
+| `enable` | `bool` | Enable Cursor Agent CLI |
+| `package` | `package \| null` | Cursor CLI package |
+| `settings` | `JSON` | CLI configuration → `~/.cursor/cli-config.json` |
 
-  programs.cursor = {
-    enable = true;
-  };
-}
-```
+See the [API Reference](docs/API.md) for complete documentation.
 
-## Modules
+## Contributing
 
-### Home Manager: `programs.cursor-agent`
-
-Full-featured configuration for Cursor Agent CLI, including:
-
-| Option | Description |
-|---|---|
-| `enable` | Enable Cursor Agent configuration |
-| `package` | The `cursor-cli` package to install |
-| `settings` | JSON configuration merged into `~/.cursor/cli-config.json` |
-| `mcpServers` | MCP server definitions for `~/.cursor/mcp.json` |
-| `enableMcpIntegration` | Merge servers from `programs.mcp.servers` |
-| `rules` / `rulesDir` | Cursor rules in `~/.cursor/rules/` |
-| `agents` / `agentsDir` | Custom agents in `~/.cursor/agents/` |
-| `commands` / `commandsDir` | Custom commands in `~/.cursor/commands/` |
-| `skills` / `skillsDir` | Custom skills in `~/.cursor/skills/` |
-
-### NixOS / nix-darwin: `programs.cursor`
-
-System-wide Cursor configuration:
-
-| Option | Description |
-|---|---|
-| `enable` | Enable system-wide Cursor configuration |
-| `package` | The `cursor-cli` package to install |
-| `mcpServers` | System-wide MCP server definitions |
+1. Fork the repository
+2. Create a feature branch
+3. Format with `nix fmt`
+4. Submit a pull request
 
 ## License
 
