@@ -42,8 +42,8 @@ The Cursor editor package to install.
 | Property    | Value                                                    |
 | ----------- | -------------------------------------------------------- |
 | **Type**    | `package` or `null`                                      |
-| **Default** | `pkgs.cursor`                                            |
-| **Example** | `pkgs.cursor` or `null`                                  |
+| **Default** | `pkgs.code-cursor`                                       |
+| **Example** | `pkgs.code-cursor` or `null`                             |
 
 Set to `null` to manage Cursor installation separately (e.g., via system package manager).
 

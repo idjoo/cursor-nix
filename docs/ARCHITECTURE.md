@@ -287,7 +287,7 @@ The activation runs after `linkGeneration` to ensure `~/.cursor/` exists.
 ┌─────────────────────────────────────────────────────────────┐
 │                  Generated Configuration                     │
 ├─────────────────────────────────────────────────────────────┤
-│ home.packages = [ pkgs.cursor pkgs.cursor-cli ];            │
+│ home.packages = [ pkgs.code-cursor pkgs.cursor-cli ];       │
 │                                                              │
 │ home.file = {                                                │
 │   ".cursor/mcp.json".source = <derivation>;                 │

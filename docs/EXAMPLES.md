@@ -540,7 +540,7 @@ data-analysis/
 {
   programs.cursor = {
     enable = true;
-    package = pkgs.cursor;
+    package = pkgs.code-cursor;
 
     # MCP Servers
     mcpServers = {

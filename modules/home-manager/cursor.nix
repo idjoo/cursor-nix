@@ -25,7 +25,7 @@ in
   options.programs.cursor = {
     enable = lib.mkEnableOption "Cursor, the AI code editor";
 
-    package = lib.mkPackageOption pkgs "cursor" {
+    package = lib.mkPackageOption pkgs "code-cursor" {
       nullable = true;
       extraDescription = ''
         Set to `null` to not install the Cursor editor.
