@@ -1,5 +1,6 @@
 {
   imports = [
-    ./cursor-agent.nix
+    ./cursor.nix
+    ./cursor-cli.nix
   ];
 }
